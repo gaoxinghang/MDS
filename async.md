@@ -1,7 +1,8 @@
 # Python 异步基础速查
 
 `async def` 定义协程函数，`await` 等待结果，`Future` 表示未来结果，
-`Task` 包装并调度协程。本文的 Future 和 Task 均指标准库 `asyncio` 中的对象。
+`Task` 包装并调度协程，`asynccontextmanager` 管理资源的准备和清理。
+本文的 Future 和 Task 均指标准库 `asyncio` 中的对象。
 
 [TOC]
 
@@ -162,3 +163,50 @@ asyncio.run(main())
 > 它需要当前线程有运行中的事件循环，通常在 `async def` 内调用。
 > 普通 Future 可手动填入结果；Task 的结果由协程决定，不能手动 `set_result()`。
 > 保留任务引用并等待它，避免任务无人管理或异常无人处理。
+
+## asynccontextmanager
+
+**让带 `yield` 的 `async def` 函数可以配合 `async with` 使用。**
+调用函数得到异步上下文管理器：进入代码块时准备资源，退出时清理资源。
+
+| 写法 | 含义 |
+| --- | --- |
+| `@asynccontextmanager` | 装饰带 `yield` 的 `async def` 函数 |
+| `async with load_items() as items:` | 执行到 `yield`，把产出的值赋给 `items` |
+| `yield items` 放在 `try` 内 | 退出代码块时执行 `finally` 中的清理代码 |
+
+```python
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def load_items() -> AsyncIterator[list[str]]:
+  """进入时准备物品列表，退出时清空列表。
+
+  Yields:
+      当前代码块可用的物品名称列表。
+  """
+  items = ["pen", "notebook"]
+  try:
+    yield items
+  finally:
+    items.clear()
+
+
+async def main() -> None:
+  """验证列表在块内可用，退出时被清空。"""
+  async with load_items() as items:
+    assert items == ["pen", "notebook"]
+
+  assert items == []
+
+
+asyncio.run(main())
+```
+
+> 没有这个装饰器，`load_items()` 返回异步生成器，不能直接用于 `async with`。
+> 正常使用时只 `yield` 一次。即使块内抛出异常，`finally` 也会执行。
+> FastAPI 的 [`lifespan`](FastAPI.md#lifespan) 也用这种写法：
+> `yield` 前是应用启动，`finally` 里是应用关闭时的清理。
