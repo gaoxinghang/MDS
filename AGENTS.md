@@ -38,6 +38,10 @@
 就用一次调用完成。例如，连续给同一个列表追加单个元素和一组元素时，
 可以用一次 `items.extend([first, second, *more_items])`。
 
+Python 中用 `@contextmanager` 装饰的函数，返回类型使用 `Generator`，
+不使用 `Iterator`。例如：`-> Generator[Thread, None, None]`。
+`Generator` 从 `collections.abc` 导入。
+
 ## 代码格式
 
 - 缩进使用 2 个空格，不使用制表符（Tab）。
