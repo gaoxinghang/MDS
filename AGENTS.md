@@ -5,6 +5,7 @@
 - 年龄：21 岁
 - 就读情况：西安电子科技大学大四学生
 - 电脑配置：MacBook Pro（MacBookPro18,3），Apple M1 Pro 芯片（8 核 CPU、14 核 GPU），16 GB 统一内存，512 GB SSD（系统报告容量约 500 GB），macOS 27.0.1。
+- Mac 灵动岛软件：Atoll。
 
 # ==行为准则==
 
